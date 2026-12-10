@@ -1,0 +1,17 @@
+# status_snapshot 综合脚本:通用综合 + 无锁存器硬性检查
+# 用法(Windows / Linux 相同):  yosys synth.ys
+read_verilog rtl/status_snapshot.v
+hierarchy -check -top status_snapshot
+proc
+opt
+check
+# 若存在任何锁存器单元则报错退出(无锁存器证明)
+select -assert-none t:$dlatch
+select -assert-none t:$adlatch
+select -assert-none t:$dlatchsr
+select -assert-none t:$sr
+select -clear
+# 完整通用综合,输出资源统计(寄存器/逻辑单元上限)
+synth -top status_snapshot
+check
+stat
